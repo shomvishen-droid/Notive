@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notive — AI Acoustic Diagnostic Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand" id="brandHome" role="button" tabindex="0">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div>
+        <div class="brand-name">Notive</div>
+        <div class="brand-sub">Acoustic Diagnostic Lab</div>
+      </div>
+    </div>
+
+    <nav class="stepper" aria-label="Diagnostic steps">
+      <button class="step-pill active" data-step="1">
+        <span class="step-num">1</span>
+        <span class="step-label">Setup</span>
+      </button>
+      <div class="step-connector"></div>
+      <button class="step-pill" data-step="2">
+        <span class="step-num">2</span>
+        <span class="step-label">Sound Tests</span>
+      </button>
+      <div class="step-connector"></div>
+      <button class="step-pill" data-step="3">
+        <span class="step-num">3</span>
+        <span class="step-label">Questions</span>
+      </button>
+      <div class="step-connector"></div>
+      <button class="step-pill" data-step="4">
+        <span class="step-num">4</span>
+        <span class="step-label">Diagnosis</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="btn btn-ghost btn-sm" id="resetSessionBtn" title="Start a fresh diagnostic session">
+        New Session
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Toast Banner -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- STEP 1: INSTRUMENT & SYMPTOM SETUP -->
+    <section class="step-view active" id="step1View">
+      <div class="hero">
+        <div class="eyebrow">Woodwind · Brass · Strings · Piano &amp; Keyboard · Percussion</div>
+        <h1>Find out whether it's <span class="accent-gold">technique</span>, <span class="accent-teal">setup</span>, or a <span class="accent-coral">mechanical issue</span>.</h1>
+        <p class="hero-copy">
+          Record standardized acoustic tests, compare your problem note against a healthy reference,
+          and answer a few targeted follow-up questions to narrow down the root cause in minutes.
+        </p>
+      </div>
+
+      <div class="card-grid-families" id="familyCards" aria-label="Select instrument family"></div>
+
+      <div class="panel setup-panel">
+        <div class="panel-row">
+          <div class="field">
+            <label for="instrumentSelect">Specific instrument</label>
+            <select id="instrumentSelect"></select>
+          </div>
+          <div class="field">
+            <label for="targetNoteInput">Target problem notes <span class="muted">(optional, e.g. C5, Bb3, F#4)</span></label>
+            <div class="input-with-btn">
+              <input type="text" id="targetNoteInput" placeholder="e.g. C5, Bb3, F#4" autocomplete="off" />
+              <button type="button" class="btn btn-secondary btn-sm" id="droneBtn" title="Play reference pitch drone">
+                ♪ Tone
+              </button>
+            </div>
+            <div class="note-chips-row" id="targetNoteChips" hidden></div>
+            <div class="field-error" id="targetNoteHint" role="alert" hidden></div>
+          </div>
+          <div class="field">
+            <label for="affectedAreaInput">Where do you notice it?</label>
+            <input type="text" id="affectedAreaInput" placeholder="e.g. Crossing the break, 5th fret G string, Middle C, 1+2 valve" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>What does it sound or feel like? <span class="muted">(Select all that apply)</span></label>
+          <div class="chip-group" id="symptomChips"></div>
+        </div>
+
+        <div class="field">
+          <label for="playerNotesInput">Anything else worth noting? <span class="muted">(optional — AI scans for impact, moisture, wear clues)</span></label>
+          <textarea id="playerNotesInput" rows="2" placeholder="e.g. Started after traveling with my case last week, or gets worse after 20 minutes of playing..."></textarea>
+        </div>
+
+        <div class="panel-footer">
+          <div class="demo-bar">
+            <span class="demo-label">No instrument nearby? Try a realistic case:</span>
+            <div class="demo-btns" id="demoScenarios"></div>
+          </div>
+          <button class="btn btn-primary btn-lg" id="toStep2Btn">
+            Continue to Sound Tests →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2: STANDARDIZED SOUND TESTS -->
+    <section class="step-view" id="step2View">
+      <div class="workspace-grid">
+        <div class="workspace-main">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow" id="step2Eyebrow">Standardized Protocol</div>
+              <h2>Capture Sound Tests</h2>
+              <p class="section-sub">
+                Record directly with your mic, upload an audio file, or synthesize a realistic test sample.
+                Complete at least the <strong>Problem Note</strong> test to continue — adding the Reference and Isolation tests sharpens accuracy significantly.
+              </p>
+            </div>
+          </div>
+
+          <div class="tests-stack" id="testsContainer"></div>
+
+          <div class="step-nav-bar">
+            <button class="btn btn-ghost" data-goto="1">← Back to Setup</button>
+            <button class="btn btn-primary btn-lg" id="toStep3Btn">
+              Analyze &amp; Answer Questions →
+            </button>
+          </div>
+        </div>
+
+        <aside class="workspace-side">
+          <div class="panel sticky-panel">
+            <div class="side-head">
+              <h3>Live Hypothesis Ranking</h3>
+              <span class="badge badge-indigo" id="sideConfidenceBadge">Awaiting audio</span>
+            </div>
+            <p class="side-caption">Updates automatically as each recording is analyzed by the DSP engine.</p>
+            <div class="prob-bars" id="sideProbBars"></div>
+
+            <div class="divider"></div>
+
+            <div class="side-head">
+              <h4>Quick Signal Comparison</h4>
+            </div>
+            <div class="delta-grid" id="sideDeltas">
+              <div class="empty-mini">Record both Problem Note &amp; Reference Note to unlock acoustic delta metrics.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STEP 3: ADAPTIVE DIAGNOSTIC INTERVIEW -->
+    <section class="step-view" id="step3View">
+      <div class="workspace-grid">
+        <div class="workspace-main">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">Information-Gain Interview</div>
+              <h2>Narrow Down the Cause</h2>
+              <p class="section-sub">
+                Each question is selected dynamically to best separate your top competing hypotheses.
+                You can stop early at any time and view your report.
+              </p>
+            </div>
+          </div>
+
+          <div class="panel question-card" id="questionCard"></div>
+
+          <div class="panel answered-panel" id="answeredPanel" hidden>
+            <div class="panel-mini-head">
+              <h4>Your Answers</h4>
+              <button class="btn btn-ghost btn-sm" id="clearAnswersBtn">Reset Q&amp;A</button>
+            </div>
+            <ul class="answered-list" id="answeredList"></ul>
+          </div>
+
+          <div class="step-nav-bar">
+            <button class="btn btn-ghost" data-goto="2">← Back to Sound Tests</button>
+            <button class="btn btn-primary btn-lg" id="toStep4Btn">
+              View Full Diagnostic Report →
+            </button>
+          </div>
+        </div>
+
+        <aside class="workspace-side">
+          <div class="panel sticky-panel">
+            <div class="side-head">
+              <h3>Live Likelihoods</h3>
+              <span class="badge badge-indigo" id="step3ConfidenceBadge">Updating</span>
+            </div>
+            <div class="prob-bars" id="step3ProbBars"></div>
+            <div class="divider"></div>
+            <div class="entropy-meter">
+              <div class="entropy-row">
+                <span>Diagnostic Uncertainty</span>
+                <span class="mono" id="entropyVal">— bits</span>
+              </div>
+              <div class="entropy-bar-bg">
+                <div class="entropy-bar-fill" id="entropyBar"></div>
+              </div>
+            </div>
+            <p class="side-caption" id="entropyHint">Each answer reduces uncertainty between hardware, setup, and technique.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- STEP 4: FULL DIAGNOSTIC REPORT -->
+    <section class="step-view" id="step4View">
+      <div class="report-header panel">
+        <div>
+          <div class="eyebrow" id="reportMeta">Diagnostic Report</div>
+          <h2 id="reportHeadline">—</h2>
+          <p class="report-summary" id="reportSummary">—</p>
+        </div>
+        <div class="report-score-box">
+          <div class="score-label">Top Match</div>
+          <div class="score-big mono" id="reportTopPct">—%</div>
+          <div class="badge badge-teal" id="reportConfidence">—</div>
+        </div>
+      </div>
+
+      <div class="report-grid">
+        <div class="panel">
+          <div class="panel-mini-head">
+            <h3>Root-Cause Breakdown</h3>
+            <span class="muted small">Posterior probability</span>
+          </div>
+          <div class="prob-bars prob-bars-lg" id="reportProbBars"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-mini-head">
+            <h3>Evidence Trail</h3>
+            <span class="muted small" id="evidenceCount">0 clues</span>
+          </div>
+          <ul class="evidence-list" id="evidenceList"></ul>
+        </div>
+      </div>
+
+      <!-- Acoustic Charts -->
+      <div class="panel charts-panel" id="chartsPanel">
+        <div class="panel-mini-head">
+          <h3>Acoustic Fingerprint Comparison</h3>
+          <div class="chart-legend">
+            <span class="legend-item"><i class="dot dot-coral"></i> Problem Note</span>
+            <span class="legend-item"><i class="dot dot-teal"></i> Healthy Reference</span>
+            <span class="legend-item"><i class="dot dot-gold"></i> Isolation / Edge</span>
+          </div>
+        </div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-title">Frequency Spectrum (60 Hz – 6 kHz)</div>
+            <canvas id="spectrumCanvas" width="520" height="210"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title" id="envChartTitle">Amplitude &amp; Attack Envelope</div>
+            <canvas id="envelopeCanvas" width="520" height="210"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Pitch Stability Track (cents vs. median)</div>
+            <canvas id="pitchCanvas" width="520" height="210"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Harmonic Balance (1st – 10th partial)</div>
+            <canvas id="harmonicCanvas" width="520" height="210"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Plan -->
+      <div class="report-grid">
+        <div class="panel">
+          <div class="panel-mini-head">
+            <h3>Recommended Next Steps</h3>
+            <span class="muted small">Ordered by lowest cost &amp; effort</span>
+          </div>
+          <div class="checklist" id="actionChecklist"></div>
+        </div>
+
+        <div class="panel tech-panel">
+          <div class="panel-mini-head">
+            <h3>Repair Tech / Teacher Summary</h3>
+            <div class="btn-row">
+              <button class="btn btn-secondary btn-sm" id="copySummaryBtn">Copy</button>
+              <button class="btn btn-secondary btn-sm" id="downloadSummaryBtn">Download .txt</button>
+              <button class="btn btn-secondary btn-sm" id="printReportBtn">Print</button>
+            </div>
+          </div>
+          <pre class="tech-summary-box" id="techSummaryBox"></pre>
+        </div>
+      </div>
+
+      <!-- Follow-up Outcome Loop -->
+      <div class="panel outcome-panel no-print" id="outcomePanel">
+        <div class="panel-mini-head">
+          <div>
+            <div class="eyebrow" style="margin-bottom:4px;">Feedback Loop</div>
+            <h3>How did it go?</h3>
+          </div>
+          <span class="badge badge-indigo" id="outcomeStatusBadge">Awaiting tryout</span>
+        </div>
+        <p class="section-sub" style="margin-bottom:14px;">
+          After trying a suggested check, tell Notive what happened. If it didn't work—or something changed—we'll re-rank the causes and update your next steps and tech summary automatically.
+        </p>
+
+        <div id="outcomeFormWrap">
+          <div class="field" style="margin-bottom:14px;">
+            <label for="outcomeCauseSelect">Which fix / cause did you test?</label>
+            <select id="outcomeCauseSelect"></select>
+          </div>
+
+          <div class="outcome-choices" role="group" aria-label="Outcome of attempted fix">
+            <button type="button" class="outcome-btn" data-outcome="fixed">
+              <span class="outcome-icon">✓</span>
+              <span>
+                <strong>Fixed it!</strong>
+                <small>Note sounds clean &amp; responsive now</small>
+              </span>
+            </button>
+            <button type="button" class="outcome-btn" data-outcome="changed">
+              <span class="outcome-icon">~</span>
+              <span>
+                <strong>Partially helped / changed</strong>
+                <small>Improved a bit or shifted symptoms</small>
+              </span>
+            </button>
+            <button type="button" class="outcome-btn" data-outcome="no_change">
+              <span class="outcome-icon">✕</span>
+              <span>
+                <strong>Didn't work</strong>
+                <small>Same issue — show me the next likely cause</small>
+              </span>
+            </button>
+          </div>
+
+          <div class="outcome-details" id="outcomeDetails" hidden>
+            <div class="field" id="outcomeChangesWrap">
+              <label>What changed? <span class="muted">(Select any that apply)</span></label>
+              <div class="chip-group" id="outcomeChangeChips"></div>
+            </div>
+            <div class="field">
+              <label for="outcomeNoteInput">Anything else you noticed? <span class="muted">(optional)</span></label>
+              <input type="text" id="outcomeNoteInput" placeholder="e.g. Squeaks stopped on C5, but it's still airy and flat..." />
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="submitOutcomeBtn">
+                Update Diagnosis With Result →
+              </button>
+              <button type="button" class="btn btn-ghost btn-sm" id="cancelOutcomeBtn">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="outcome-history" id="outcomeHistoryWrap" hidden>
+          <div class="divider"></div>
+          <div class="panel-mini-head" style="margin-bottom:10px;">
+            <h4>Follow-Up Log</h4>
+            <button type="button" class="btn btn-ghost btn-sm" id="undoOutcomeBtn">Undo last</button>
+          </div>
+          <ul class="outcome-log-list" id="outcomeLogList"></ul>
+        </div>
+      </div>
+
+      <div class="step-nav-bar no-print">
+        <button class="btn btn-ghost" data-goto="3">← Refine With Questions</button>
+        <button class="btn btn-secondary" data-goto="2">Add / Re-record Tests</button>
+        <button class="btn btn-primary" id="startOverBtn">Start New Diagnosis</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/audio_engine.js"></script>
+  <script src="/static/js/charts.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
